@@ -1,0 +1,60 @@
+{
+  "shape": "backend",
+  "service": {
+    "command": "go run ./cmd/server --addr 127.0.0.1:18147",
+    "startup_timeout_seconds": 20,
+    "health": {
+      "url": "http://127.0.0.1:18147/healthz",
+      "method": "GET",
+      "status": 200,
+      "contains": "ok"
+    },
+    "api": {
+      "url": "http://127.0.0.1:18147/slides/demo-slide",
+      "method": "GET",
+      "status": 404,
+      "contains": "not_found"
+    }
+  },
+  "workflow_checks": [
+    {
+      "workflow_id": "register-slide",
+      "url": "http://127.0.0.1:18147/slides",
+      "method": "POST",
+      "body": "{\"id\":\"audit-slide\",\"label\":\"A-17\",\"instrument\":\"scope-1\",\"captured_at\":\"2026-01-02T03:04:05Z\"}",
+      "status": 201,
+      "contains": "audit-slide"
+    },
+    {
+      "workflow_id": "open-session",
+      "url": "http://127.0.0.1:18147/sessions",
+      "method": "POST",
+      "body": "{\"id\":\"audit-session\",\"slide_id\":\"audit-slide\",\"reviewer\":\"qa\"}",
+      "status": 201,
+      "contains": "audit-session"
+    },
+    {
+      "workflow_id": "append-frame",
+      "url": "http://127.0.0.1:18147/sessions/audit-session/frames",
+      "method": "POST",
+      "body": "{\"frame_id\":\"frame-1\",\"source\":\"scope-1\",\"quality\":0.91}",
+      "status": 201,
+      "contains": "sequence"
+    },
+    {
+      "workflow_id": "record-finding",
+      "url": "http://127.0.0.1:18147/sessions/audit-session/findings",
+      "method": "POST",
+      "body": "{\"id\":\"finding-1\",\"category\":\"morphology\",\"note\":\"rounded cells\"}",
+      "status": 201,
+      "contains": "finding-1"
+    },
+    {
+      "workflow_id": "finalize-session",
+      "url": "http://127.0.0.1:18147/sessions/audit-session/finalize",
+      "method": "POST",
+      "status": 200,
+      "contains": "finalized"
+    }
+  ]
+}
