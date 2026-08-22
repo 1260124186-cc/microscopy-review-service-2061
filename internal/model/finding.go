@@ -26,6 +26,5 @@ func FindingValidationErrors(f Finding) []string {
 	return issues
 }
 func (f Finding) IsUsable() bool {
-	// Bug: the public write path only checks that a category is non-empty.
-	return f.ID != "" && f.Category != "" && len(f.Note) >= 3
+	return f.ID != "" && ValidFindingCategory(f.Category) && len(f.Note) >= 3
 }

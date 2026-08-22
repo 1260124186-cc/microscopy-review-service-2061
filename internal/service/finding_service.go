@@ -20,8 +20,12 @@ func (a *Application) RecordFinding(ctx context.Context, sessionID string, findi
 	finding.CreatedAt = a.clock.Now()
 	var added model.Finding
 	_, err := a.repo.MutateSession(sessionID, func(session *model.ReviewSession) error {
-		if decision := policy.DecideFinding(*session, finding.Category, finding.Note); !decision.Allowed {
-			return model.ErrClosed
+		decision := policy.DecideFinding(*session, finding.Category, finding.Note)
+		if !decision.Allowed {
+			if decision.Code == "session_closed" {
+				return model.ErrClosed
+			}
+			return model.ErrInvalid
 		}
 		for _, item := range session.Findings {
 			if item.ID == finding.ID {
