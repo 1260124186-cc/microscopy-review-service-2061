@@ -30,7 +30,13 @@ func DecideFinding(session model.ReviewSession, note string) Decision {
 	return Decision{true, "", ""}
 }
 func DecideFinalize(session model.ReviewSession) Decision {
-	if !FinalizeReady(session) {
+	if session.State == model.SessionFinalized {
+		return Decision{false, "session_closed", "session is already finalized"}
+	}
+	if !session.IsOpen() {
+		return Decision{false, "session_closed", "session is not open"}
+	}
+	if !session.HasFrames() {
 		return Decision{false, "empty_session", "at least one frame is required"}
 	}
 	return Decision{true, "", ""}

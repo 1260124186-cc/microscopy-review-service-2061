@@ -12,7 +12,7 @@ type Transition struct {
 }
 
 func AllowedTransition(from, to model.SessionState) bool {
-	return (from == model.SessionOpen || from == model.SessionFinalized) && to == model.SessionFinalized
+	return from == model.SessionOpen && to == model.SessionFinalized
 }
 func TransitionMessage(change Transition) string {
 	if !AllowedTransition(change.From, change.To) {

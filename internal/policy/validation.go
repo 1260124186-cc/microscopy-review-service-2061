@@ -26,5 +26,5 @@ func CategoryAllowed(category string) bool {
 func NormalizeNote(note string) string { return strings.TrimSpace(note) }
 
 func FinalizeReady(session model.ReviewSession) bool {
-	return session.HasFrames() && session.State.Valid()
+	return session.IsOpen() && session.HasFrames()
 }
