@@ -46,5 +46,11 @@ func DecideArchive(slide model.Slide, activeSessions int) Decision {
 	if !slide.State.Valid() {
 		return Decision{false, "invalid_slide", "slide state is invalid"}
 	}
+	if slide.State != model.SlideAvailable {
+		return Decision{false, "slide_unavailable", "slide is not available for archival"}
+	}
+	if activeSessions > 0 {
+		return Decision{false, "active_sessions", "slide has open review sessions"}
+	}
 	return Decision{true, "", ""}
 }

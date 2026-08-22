@@ -17,5 +17,5 @@ func (s Slide) IsUsable() bool {
 func (s Slide) Archive() Slide { s.State = SlideArchived; return s }
 
 func (s Slide) CanArchive(activeSessions int) bool {
-	return s.State == SlideAvailable && activeSessions >= 0
+	return s.State == SlideAvailable && activeSessions == 0
 }
