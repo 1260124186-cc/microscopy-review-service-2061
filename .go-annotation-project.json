@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "name": "microscopy-review-service",
+  "summary": "显微样本载玻片复核与图像帧时间线服务",
+  "user_roles": [
+    "样本管理员",
+    "复核员",
+    "研究负责人"
+  ],
+  "entities": [
+    "slide",
+    "review-session",
+    "frame",
+    "finding"
+  ],
+  "workflows": [
+    {
+      "id": "register-slide",
+      "name": "登记载玻片",
+      "actor": "样本管理员",
+      "entry": "POST /slides",
+      "steps": [
+        "校验载玻片标识与采集元数据",
+        "保存可复核载玻片"
+      ],
+      "success": "返回 available 载玻片",
+      "failure": "重复标识或缺少采集时间返回 4xx",
+      "verification": "通过 API 创建后读取载玻片"
+    },
+    {
+      "id": "open-session",
+      "name": "创建复核会话",
+      "actor": "复核员",
+      "entry": "POST /sessions",
+      "steps": [
+        "确认载玻片存在且可用",
+        "创建 open 会话并记录复核员"
+      ],
+      "success": "返回 open 会话",
+      "failure": "载玻片不存在或已有未完成会话返回 4xx",
+      "verification": "创建会话后读取会话"
+    },
+    {
+      "id": "append-frame",
+      "name": "接收图像帧",
+      "actor": "复核员",
+      "entry": "POST /sessions/{id}/frames",
+      "steps": [
+        "校验帧来源和质量评分",
+        "分配连续序号并写入会话时间线"
+      ],
+      "success": "返回带序号的 frame",
+      "failure": "会话已完成或质量评分越界返回 4xx",
+      "verification": "连续追加两帧并检查序号"
+    },
+    {
+      "id": "record-finding",
+      "name": "记录观察发现",
+      "actor": "复核员",
+      "entry": "POST /sessions/{id}/findings",
+      "steps": [
+        "校验分类和说明",
+        "将发现绑定到复核会话"
+      ],
+      "success": "返回 finding",
+      "failure": "分类非法或会话已完成返回 4xx",
+      "verification": "创建 finding 后读取会话"
+    },
+    {
+      "id": "finalize-session",
+      "name": "完成复核会话",
+      "actor": "研究负责人",
+      "entry": "POST /sessions/{id}/finalize",
+      "steps": [
+        "确认会话有图像帧",
+        "生成摘要并冻结会话"
+      ],
+      "success": "返回 finalized 会话摘要",
+      "failure": "空会话不能完成返回 4xx",
+      "verification": "追加帧后完成会话"
+    },
+    {
+      "id": "archive-slide",
+      "name": "归档载玻片",
+      "actor": "研究负责人",
+      "entry": "POST /slides/{id}/archive",
+      "steps": [
+        "确认载玻片没有 open 复核会话",
+        "将载玻片状态转换为 archived"
+      ],
+      "success": "返回 archived 载玻片",
+      "failure": "仍有 open 会话时返回冲突",
+      "verification": "有活动会话时拒绝归档，无活动会话时归档成功"
+    }
+  ],
+  "module_plan": [
+    {
+      "package": "internal/model",
+      "workflow_ids": [
+        "register-slide",
+        "open-session",
+        "append-frame",
+        "record-finding",
+        "finalize-session",
+        "archive-slide"
+      ]
+    },
+    {
+      "package": "internal/store",
+      "workflow_ids": [
+        "register-slide",
+        "open-session",
+        "append-frame",
+        "record-finding",
+        "finalize-session",
+        "archive-slide"
+      ]
+    },
+    {
+      "package": "internal/service",
+      "workflow_ids": [
+        "register-slide",
+        "open-session",
+        "append-frame",
+        "record-finding",
+        "finalize-session",
+        "archive-slide"
+      ]
+    },
+    {
+      "package": "internal/httpapi",
+      "workflow_ids": [
+        "register-slide",
+        "open-session",
+        "append-frame",
+        "record-finding",
+        "finalize-session",
+        "archive-slide"
+      ]
+    },
+    {
+      "package": "internal/codec",
+      "workflow_ids": [
+        "register-slide",
+        "open-session",
+        "append-frame",
+        "record-finding",
+        "finalize-session",
+        "archive-slide"
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "name": "slide HTTP API",
+      "workflow_ids": [
+        "register-slide",
+        "archive-slide"
+      ]
+    },
+    {
+      "name": "session HTTP API",
+      "workflow_ids": [
+        "open-session",
+        "append-frame",
+        "record-finding",
+        "finalize-session",
+        "archive-slide"
+      ]
+    },
+    {
+      "name": "in-memory repository",
+      "workflow_ids": [
+        "register-slide",
+        "open-session",
+        "append-frame",
+        "record-finding",
+        "finalize-session",
+        "archive-slide"
+      ]
+    }
+  ]
+}
