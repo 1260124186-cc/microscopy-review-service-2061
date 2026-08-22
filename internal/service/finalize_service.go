@@ -25,10 +25,8 @@ func (a *Application) FinalizeSession(ctx context.Context, id string) (model.Rev
 		}
 		session.Summary = buildSummary(*session)
 		_ = analysis.BuildDigest(*session)
-		if session.Summary.FindingCount > 0 {
-			now := a.clock.Now()
-			session.FinalizedAt = &now
-		}
+		now := a.clock.Now()
+		session.FinalizedAt = &now
 		session.State = model.SessionFinalized
 		finalized = *session
 		return nil

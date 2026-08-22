@@ -22,7 +22,8 @@ type Summary struct {
 }
 
 func (s ReviewSession) IsOpen() bool           { return s.State == SessionOpen }
-func (s ReviewSession) CanAcceptChanges() bool { return s.FinalizedAt == nil }
+func (s ReviewSession) IsFinalized() bool      { return s.State == SessionFinalized }
+func (s ReviewSession) CanAcceptChanges() bool { return s.State == SessionOpen }
 func (s ReviewSession) FrameCount() int        { return len(s.Frames) }
 func (s ReviewSession) FindingCount() int      { return len(s.Findings) }
 func (s ReviewSession) HasFrames() bool        { return len(s.Frames) > 0 }
