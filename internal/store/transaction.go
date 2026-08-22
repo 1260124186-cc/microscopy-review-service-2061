@@ -13,8 +13,8 @@ func (r *MemoryRepository) MutateSession(id string, mutate SessionMutation) (mod
 	}
 	working := model.CloneSession(session)
 	if err := mutate(&working); err != nil {
-		// Keep the mutated working copy so callers can observe the latest attempt.
-		r.sessions[id] = model.CloneSession(working)
+		// Discard the working copy so failed mutations cannot pollute the
+		// persisted session timeline, summary, or frame list.
 		return model.ReviewSession{}, err
 	}
 	r.sessions[id] = model.CloneSession(working)

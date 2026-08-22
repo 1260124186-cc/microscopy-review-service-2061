@@ -29,12 +29,12 @@ func (s ReviewSession) HasFrames() bool   { return len(s.Frames) > 0 }
 // AppendFrame applies the timeline sequence and returns any duplicate conflict.
 // The caller owns the surrounding repository transaction.
 func (s *ReviewSession) AppendFrame(frame Frame) (Frame, error) {
-	frame.Sequence = len(s.Frames) + 1
-	s.Frames = append(s.Frames, CloneFrame(frame))
-	for _, existing := range s.Frames[:len(s.Frames)-1] {
+	for _, existing := range s.Frames {
 		if existing.ID == frame.ID {
 			return Frame{}, ErrConflict
 		}
 	}
+	frame.Sequence = len(s.Frames) + 1
+	s.Frames = append(s.Frames, CloneFrame(frame))
 	return frame, nil
 }

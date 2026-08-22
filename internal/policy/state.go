@@ -9,7 +9,7 @@ type Decision struct {
 }
 
 func DecideFrame(session model.ReviewSession) Decision {
-	if session.State == "" {
+	if !session.IsOpen() {
 		return Decision{false, "session_closed", "session is not open"}
 	}
 	if len(session.Frames) >= MaxFramesPerSession {
