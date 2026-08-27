@@ -6,7 +6,7 @@ import (
 )
 
 func SlideAllowed(slide model.Slide) bool {
-	return slide.Reviewable() && len(strings.TrimSpace(slide.Label)) <= 200
+	return slide.Reviewable() && slide.State == model.SlideAvailable && len(strings.TrimSpace(slide.Label)) <= 200
 }
 func SessionAllowed(session model.ReviewSession) bool {
 	return session.ID != "" && session.SlideID != "" && session.Reviewer != "" && StateAllowed(session.State)
