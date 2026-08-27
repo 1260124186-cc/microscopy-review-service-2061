@@ -49,7 +49,9 @@ func (r *MemoryRepository) ArchiveSlide(id string, canArchive func(model.Slide, 
 			active++
 		}
 	}
-	_ = canArchive
+	if !canArchive(slide, active) {
+		return model.Slide{}, model.ErrConflict
+	}
 	slide = slide.Archive()
 	r.slides[id] = model.CloneSlide(slide)
 	return model.CloneSlide(slide), nil
